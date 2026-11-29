@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  code,
+  pre,
+  .font-mono {
+    font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  input,
+  select,
+  textarea {
+    color: #0f172a;
+    background-color: #ffffff;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #94a3b8;
+  }
+}
+
+/* Markdown rendered inside the Copilot */
+.prose p { margin: 0 0 0.5rem; }
+.prose ul { list-style: disc; padding-left: 1.25rem; margin: 0 0 0.5rem; }
+.prose ol { list-style: decimal; padding-left: 1.25rem; margin: 0 0 0.5rem; }
+.prose h1, .prose h2, .prose h3, .prose h4 { font-weight: 700; margin: 0.75rem 0 0.35rem; }
+.prose code { background: #f1f5f9; padding: 0.1rem 0.3rem; border-radius: 4px; font-size: 0.92em; color: #0f172a; }
+.prose pre { background: #0f172a; color: #f1f5f9; padding: 0.75rem; border-radius: 6px; overflow-x: auto; }
+.prose pre code { background: transparent; color: inherit; padding: 0; }
+.prose hr { border-color: #e2e8f0; margin: 0.75rem 0; }
+
+@media print {
+  aside, header { display: none !important; }
+  main { overflow: visible !important; }
+}

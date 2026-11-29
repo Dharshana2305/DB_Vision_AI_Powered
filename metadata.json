@@ -1,0 +1,6 @@
+{
+  "name": "DB Vision — AI-Powered Database Reviewer",
+  "description": "Evidence-based database review, security auditing, SQL optimization, and health scoring powered by local Ollama AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

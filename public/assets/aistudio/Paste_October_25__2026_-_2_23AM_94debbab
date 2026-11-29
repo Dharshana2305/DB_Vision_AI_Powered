@@ -1,0 +1,533 @@
+# MASTER PROMPT: Complete Audit, Bug Fixing, Security Hardening, and UI/UX Improvement of DB Vision AI
+
+## 1. Project Overview
+
+You are a senior full-stack engineer, database administrator, application security engineer, AI integration specialist, QA automation engineer, and UI/UX designer.
+
+I have an existing project named **DB Vision — AI-Powered Database Reviewer**. Your task is to inspect the entire existing codebase, identify all real problems, fix them, improve the application, and deliver a fully working, tested project.
+
+**Do not create a new unrelated application. Do not merely explain what needs to be fixed. Modify the existing source code and implement the fixes.**
+
+Preserve working features wherever possible. Avoid unnecessary rewrites, mock implementations, placeholder functionality, and superficial fixes.
+
+## 2. Mandatory Technology Restrictions
+
+Follow these requirements throughout the entire project.
+
+- Frontend: React with JavaScript and JSX.
+- Backend: Node.js and Express with JavaScript.
+- Database for application metadata: use the existing database if suitable; otherwise choose an appropriate database and document the migration.
+- Styling: Tailwind CSS and responsive CSS.
+- AI provider: Ollama running locally.
+- Language: JavaScript only, using `.js` and `.jsx` files.
+- Do not use TypeScript, `.ts`, `.tsx`, TypeScript interfaces, type declarations, or TypeScript-only dependencies.
+- Do not use the Gemini API, Gemini SDK, or require a Gemini API key.
+- Do not replace Ollama with another cloud AI service.
+- Do not hardcode API keys, credentials, encryption keys, OTPs, or production secrets.
+- Keep the existing architecture where practical and document any necessary structural changes.
+
+Inspect `package.json`, build configuration, source files, dependencies, environment files, and scripts before modifying the application.
+
+## 3. Phase One: Complete Codebase Audit
+
+Inspect every relevant frontend and backend file, including routes, controllers, services, models, middleware, SQL adapters, review engine, scoring engine, security scanner, AI integrations, authentication, upload handling, database migrations, and UI components.
+
+Create a prioritized issue list containing:
+
+- Issue ID and description.
+- Affected file and function.
+- Severity: Critical, High, Medium, or Low.
+- Root cause.
+- Reproduction steps.
+- Proposed fix.
+- Test required to verify the fix.
+
+Identify actual bugs, incomplete implementations, duplicated logic, broken imports, unused dependencies, incorrect database queries, security weaknesses, UI defects, and misleading output.
+
+Do not mark an issue as fixed until the implementation has been changed and the relevant verification has passed. Distinguish confirmed defects from suspected risks.
+
+## 4. Evidence-Based Database Health Scoring
+
+Rebuild the scoring engine so that every health score is explainable, reproducible, and based on recorded evidence.
+
+Provide separate scores for:
+
+1. Security
+2. Performance
+3. Schema design
+4. Data quality
+5. Maintainability
+
+Requirements:
+
+- Document the formula, category weights, deductions, thresholds, and score normalization.
+- Keep scores within 0–100.
+- Avoid duplicate penalties for the same underlying issue.
+- Apply consistent rules to equivalent findings.
+- Store the scoring methodology version with each review.
+- Show the previous and current scores, the score difference, and the exact findings responsible for each change.
+- Explain why a score increased, decreased, or stayed unchanged.
+- Never invent database statistics or evidence to fill missing information.
+- Mark unavailable checks as skipped or inconclusive rather than treating them as passed.
+- Do not give a high health score merely because the application could not inspect enough of the database.
+
+Every finding must include:
+
+- Unique finding ID.
+- Category and severity.
+- Title and detailed explanation.
+- Affected database, table, column, index, or query where applicable.
+- Evidence and detection method.
+- Confidence level with a documented interpretation.
+- Potential impact.
+- Recommended remediation.
+- Whether the finding is confirmed, suspected, or informational.
+- Remediation status.
+- References to supporting checks.
+
+Use evidence-based findings instead of arbitrary penalties. Make scoring rules configurable and test them with known example databases.
+
+## 5. Fix the Security Scanner
+
+Review and improve the existing security scanner.
+
+A column named `password`, `cvv`, `aadhaar`, `token`, or `secret` must not automatically be reported as a confirmed vulnerability solely because of its name.
+
+Instead:
+
+- Treat sensitive column names as indicators for further inspection.
+- Distinguish schema-level observations from verified security problems.
+- Check available metadata, column types, constraints, permissions, and other relevant evidence.
+- Inspect actual database privileges only when supported by the database engine and granted permissions.
+- Report inaccessible checks honestly.
+- Do not claim that data is encrypted or securely hashed without sufficient evidence.
+- Never expose real sensitive values in findings, logs, reports, or AI prompts.
+- Use masked samples or aggregate statistics when profiling is necessary.
+- Avoid collecting full production records just to assess schema health.
+
+Create database-engine-specific checks where necessary. Clearly label heuristic detections and provide confidence levels.
+
+## 6. Fix Database Adapters and Review Execution
+
+Audit all supported database adapters and their metadata queries.
+
+Specifically:
+
+- Fix PostgreSQL index extraction so that index names and indexed columns are represented separately and accurately.
+- Verify primary keys, foreign keys, unique constraints, nullability, data types, indexes, and relationships.
+- Confirm that metadata queries use the correct catalog tables and engine-specific syntax.
+- Prevent one adapter's assumptions from being applied to another database engine.
+- Validate connection failures, permission failures, timeouts, empty databases, and partially accessible schemas.
+- Prevent a failed profiling task from silently appearing successful.
+- Record every check as Passed, Failed, Skipped, or Inconclusive.
+- Include a reason for every skipped or inconclusive check.
+- Use structured error handling and useful error messages.
+- Ensure one failed check does not incorrectly invalidate or hide unrelated successful checks.
+
+Create adapter tests using representative schemas for each supported database engine.
+
+## 7. Database Review Workflow
+
+Implement and verify this workflow:
+
+1. User signs in.
+2. User creates or selects a workspace.
+3. User connects a database or uploads a supported database/schema file.
+4. The application validates the input and tests connectivity.
+5. The application discovers database metadata.
+6. The review engine runs supported checks.
+7. The application calculates evidence-based health scores.
+8. Findings, confidence, evidence, skipped checks, and recommendations are displayed.
+9. The user reviews recommended changes.
+10. The user explicitly approves any proposed modification.
+11. The application executes only the approved operation, after validation and confirmation.
+12. The application records the outcome and creates an updated review.
+13. The user can compare review history and download reports.
+
+Display progress, errors, cancellation options, and completion status at appropriate stages.
+
+Do not display a successful review until the required processing and persistence operations have actually completed.
+
+## 8. Workspace and Connect Database UX
+
+Keep Workspace and Connect Database as separate pages because they serve different purposes.
+
+### Workspace page
+
+The workspace represents a container for related database review work.
+
+It should support, where implemented by the data model:
+
+- Create, rename, select, and archive workspaces.
+- View associated database connections.
+- View review history and reports.
+- Display workspace-level settings and access controls.
+- Show useful empty states when no database has been connected.
+
+The main action should be **Create Workspace** or **Open Workspace**, depending on the current state.
+
+Do not duplicate the full database connection form on this page.
+
+### Connect Database page
+
+This page establishes a database connection.
+
+Include fields appropriate to the selected database engine, such as:
+
+- Database engine.
+- Connection method.
+- Host and port.
+- Database name.
+- Username and password.
+- Connection string, if supported safely.
+- SSL/TLS options when applicable.
+- Schema selection, where supported.
+
+Include:
+
+- Input validation.
+- Show/hide password control.
+- Test Connection.
+- Clear connection error messages.
+- Save Connection.
+- Read-only access guidance.
+- Secure credential storage.
+- Connection status.
+
+Do not report a connection as successful until the backend has actually validated it.
+
+Use a consistent flow: Dashboard → Create/select Workspace → Connect Database → Run Review.
+
+Allow multiple database connections per workspace only if the backend and data model genuinely support this.
+
+## 9. Secure Database Access and Remediation
+
+Make read-only database access the default for review operations whenever possible.
+
+Implement the following safety rules:
+
+- Separate analysis permissions from modification permissions.
+- Never execute AI-generated SQL automatically.
+- Treat AI output as untrusted input.
+- Validate proposed SQL against the selected database engine.
+- Reject unsupported statements, dangerous operations, and unauthorized targets.
+- Use parameterized queries for user-supplied values.
+- Use explicit transaction handling where supported.
+- Provide rollback or recovery instructions where true rollback is impossible.
+- Require the user to review and approve each proposed change before execution.
+- Show the target database, affected objects, SQL preview, expected impact, and risk before confirmation.
+- Request confirmation for destructive or irreversible operations.
+- Record the user, timestamp, approved statement, target, and execution result in an audit log.
+- Never promise a rollback if the database operation or engine cannot support it.
+
+Remove misleading bulk actions such as “Approve All” or “Remediate All” if they bypass individual risk review. If bulk processing remains, require explicit selection, per-operation validation, and a clear confirmation summary.
+
+A recommendation to add a hashed-password column must not be presented as a completed secure password migration. Implement safe migration logic where feasible, or clearly explain the manual steps and limitations.
+
+A policy or audit record must never be presented as proof that database permissions have actually changed.
+
+## 10. Fix SQL Performance Advisor
+
+Improve the SQL performance advisor so it provides evidence-based recommendations.
+
+It should:
+
+- Identify the database engine and version where available.
+- Analyze SQL syntax using an appropriate parser or engine-supported mechanism.
+- Distinguish confirmed observations from general heuristics.
+- Use execution plans only when supported and authorized.
+- Avoid running expensive or destructive queries automatically.
+- Explain the suspected bottleneck and supporting evidence.
+- Suggest indexes only after considering existing indexes, query predicates, joins, sorting, selectivity, and potential write overhead.
+- Detect duplicate or redundant index candidates where sufficient metadata exists.
+- Explain why an index might help and when it might not.
+- Show the original query and proposed optimized query.
+- Clearly separate analysis, suggestion, approval, and execution.
+- Never guarantee performance improvements without measurements.
+
+Do not claim an index is missing based only on a column name or generic rule.
+
+## 11. Fix Data Quality Profiler
+
+Implement reliable data profiling using safe, bounded queries.
+
+Where supported, include:
+
+- Row counts.
+- Null and missing-value rates.
+- Duplicate detection.
+- Distinct-value counts.
+- Type and format anomalies.
+- Range and distribution summaries.
+- Invalid relationships and referential-integrity issues.
+- Suspicious outliers, clearly marked as potential issues rather than confirmed errors.
+
+Use sampling or aggregate queries where appropriate. Respect query timeouts and configurable resource limits.
+
+Protect sensitive data by avoiding unnecessary retrieval of raw values. Show the sampling method and any limitations that affect the results.
+
+Do not present a sample-based estimate as an exact full-table measurement.
+
+## 12. Fix Interactive ER Diagram
+
+Repair the ER diagram generator and visualization.
+
+It must:
+
+- Generate tables from actual inspected schema metadata.
+- Display correct columns, primary keys, and foreign keys.
+- Draw relationships from verified foreign-key information.
+- Distinguish inferred relationships from confirmed relationships.
+- Avoid inventing relationships when metadata is missing.
+- Support zoom, pan, fit-to-screen, and readable table layouts.
+- Include search or filtering for tables.
+- Provide useful details when a table is selected.
+- Handle large schemas without freezing the interface.
+- Show a helpful empty state and actionable error messages if diagram generation fails.
+- Support exporting the diagram when implemented and tested.
+
+Verify that changes in the connected schema are reflected after a new review.
+
+## 13. Replace Gemini with Ollama
+
+Remove all Gemini API dependencies and references from the active application.
+
+Use Ollama as the local AI provider.
+
+Requirements:
+
+- Configure the Ollama base URL and model through environment variables.
+- Use a documented default model that can be changed without code modifications.
+- Check Ollama availability and model availability.
+- Display connection status, model name, loading status, and useful error messages.
+- Handle unavailable services, timeouts, empty responses, and malformed output.
+- Support cancellation or time limits for long requests where feasible.
+- Validate AI-generated JSON against a defined schema before using it.
+- Treat AI-generated SQL and recommendations as untrusted suggestions.
+- Never allow the model to bypass backend authorization, validation, or approval requirements.
+- Do not require a cloud API key.
+- Do not silently fall back to a cloud AI service.
+- If Ollama is unavailable, keep non-AI review features functional and explain that AI features are temporarily unavailable.
+
+The AI assistant must receive only the schema metadata and minimum necessary, privacy-safe evidence required for the task. Do not send full production datasets or credentials to the model.
+
+## 14. Fix Authentication, Email OTP, and Sessions
+
+Inspect the existing authentication and email OTP implementation.
+
+- Fix the actual reason OTP emails fail, if an email provider is configured.
+- Validate email-provider configuration at startup.
+- Do not pretend an email was sent when the provider reports failure.
+- Add OTP expiry, attempt limits, resend throttling, and abuse protection.
+- Never log OTPs or passwords in production.
+- Keep development-only OTP previews disabled in production.
+- Use secure password hashing.
+- Use secure session or token handling appropriate to the existing architecture.
+- Configure secure cookies and CSRF protection where applicable.
+- Add rate limiting to authentication and other sensitive endpoints.
+- Validate inputs and return safe error messages.
+- Never reveal whether a password is correct through overly specific authentication errors.
+- Use environment variables for secrets and provide instructions for configuring the actual email provider.
+
+Do not invent email credentials or hardcode production secrets.
+
+## 15. Application Storage and Environment Configuration
+
+Review the use of `data/db.json` and determine whether it is suitable for the application's current deployment model.
+
+If it is used as the primary shared application store, migrate to an appropriate persistent database when necessary. Implement proper data isolation, validation, concurrency handling, and schema migrations.
+
+Use the following environment variables when relevant to the actual implementation:
+
+- `SESSION_SECRET`
+- `ENCRYPTION_KEY`
+- `MAX_UPLOAD_SIZE_BYTES`
+- `OLLAMA_DEFAULT_MODEL`
+- `OLLAMA_BASE_URL`
+- `UPLOAD_DIR`
+- `APP_DB_PATH`
+
+Requirements:
+
+- Generate strong secrets locally; do not invent production secret values.
+- Validate required environment variables at startup.
+- Provide `.env.example` with safe placeholders only.
+- Ensure `.env` and uploaded sensitive data are excluded from version control.
+- Encrypt stored database credentials using a properly managed encryption key.
+- Do not store credentials in plain text.
+- Restrict upload directory access and use safe filenames.
+- Apply file type, file size, path traversal, and malicious upload protections.
+- Provide a documented backup and recovery approach.
+
+Only retain environment variables that are actually used, and document their purpose and format.
+
+## 16. UI/UX Redesign
+
+Improve the existing UI without removing essential features.
+
+Use a consistent, professional database-management interface with:
+
+- Clear visual hierarchy.
+- Readable typography and adequate contrast.
+- Consistent spacing, buttons, labels, cards, and form controls.
+- Responsive layouts for desktop, tablet, and mobile.
+- Accessible keyboard navigation and visible focus states.
+- Useful loading, success, error, empty, and disabled states.
+- Clear labels and confirmation dialogs for destructive actions.
+- Consistent light and dark themes.
+
+Avoid tiny text such as 10px for normal body content. Use comfortable readable sizes, typically 14–16px or larger for body text, with appropriately sized secondary labels.
+
+Review the existing navigation and organize it logically. Retain useful features such as Dashboard, Workspace, Connect Database, Audit & Review, Health Score, Findings, ER Diagram, Data Quality, SQL Optimizer, AI Assistant, Approval Center, Reports, and Settings where they are implemented and useful.
+
+Do not overload users with every feature at once. Use clear navigation groups, sensible defaults, contextual actions, and progressive disclosure.
+
+### Dashboard
+
+Show the selected workspace, connection status, most recent review, category scores, critical findings, skipped checks, and a clear next action.
+
+Do not display fabricated metrics, sample findings, or fake connection statuses as real data.
+
+### Findings page
+
+Add filters for severity, confidence, table, category, status, and finding type where applicable.
+
+Provide sorting, search, pagination or virtualization for large result sets, and expandable evidence details.
+
+### Health Score page
+
+Display category scores, score methodology, scoring factors, evidence coverage, and review-to-review changes.
+
+### Settings page
+
+Show the current Ollama connection and model status, database settings, security options, upload limits, and available configuration guidance. Do not expose secrets in the interface.
+
+### Reports
+
+Reports must contain review metadata, target database identification without credentials, score methodology, category scores, findings, evidence, skipped checks, limitations, remediation status, and timestamps.
+
+Use consistent formatting and ensure exported results match the UI. Test all export formats actually offered.
+
+### Theme support
+
+Fix light/dark theme inconsistencies across forms, tables, dialogs, dropdowns, charts, ER diagrams, and error messages. Persist the user's theme preference safely.
+
+## 17. Testing and Automated Verification
+
+Do not stop after editing the code.
+
+Create or repair automated tests using suitable JavaScript testing tools.
+
+Test at least:
+
+- Frontend builds and starts.
+- Backend starts and validates configuration.
+- Authentication and OTP error handling.
+- Workspace creation and selection.
+- Database connection validation.
+- Every supported database adapter.
+- PostgreSQL index and foreign-key metadata extraction.
+- Review execution and check statuses.
+- Health score calculations and score comparisons.
+- Security scanner false-positive handling.
+- Data profiling calculations and privacy protections.
+- ER diagram generation.
+- SQL advisor validation and dangerous-statement rejection.
+- Ollama unavailable, model unavailable, timeout, and malformed-response scenarios.
+- Remediation approval, authorization, execution, and audit logging.
+- Upload validation and size limits.
+- Reports and exports.
+- Light/dark theme behavior and responsive layouts.
+
+Use unit tests, integration tests, and end-to-end tests where appropriate.
+
+Use disposable test databases or isolated test fixtures. Never run destructive tests against a production database.
+
+Run the actual build, lint, test, and startup commands available in the repository. Fix failures introduced by your changes and report any pre-existing or environment-dependent failures honestly.
+
+## 18. JavaScript-Only Migration
+
+Search the entire project for:
+
+- `.ts` and `.tsx` files.
+- TypeScript-only imports and syntax.
+- TypeScript compiler and build dependencies.
+- TypeScript-specific configuration.
+- Scripts that require TypeScript at runtime.
+- Documentation that tells users to run obsolete commands.
+
+Convert required application files to JavaScript and JSX, update imports and scripts, remove obsolete TypeScript-only dependencies, and verify that the project still builds and runs.
+
+Do not rename files blindly. Convert the actual code and resolve the resulting dependency and import issues. Preserve runtime behavior and tests.
+
+The final application must not require a TypeScript compiler or TypeScript runtime to build or start.
+
+## 19. Delivery Requirements
+
+Work directly on the existing project.
+
+Follow this order:
+
+1. Inspect the entire repository.
+2. Produce a prioritized audit.
+3. Identify root causes.
+4. Fix critical security and data-integrity problems.
+5. Fix database adapters, review engine, and scoring.
+6. Fix Ollama integration and remove Gemini dependencies.
+7. Fix authentication, storage, and environment configuration.
+8. Fix ER diagrams, SQL advisor, profiling, and remediation workflow.
+9. Improve UI/UX and responsive behavior.
+10. Convert the project completely to JavaScript.
+11. Run tests, build, and startup verification.
+12. Fix discovered regressions.
+13. Prepare the final deliverable.
+
+Deliver:
+
+- The complete corrected source code.
+- A downloadable ZIP of the corrected project, if the environment supports creating files.
+- An issue report showing each problem, root cause, fix, and verification status.
+- A list of modified, added, and removed files.
+- Updated `package.json` and scripts.
+- `.env.example` with placeholders, never real secrets.
+- Database migration scripts where needed.
+- A README with installation, configuration, Ollama setup, supported database engines, startup commands, tests, and troubleshooting.
+- A test report distinguishing passed, failed, skipped, and unverified tests.
+- A list of remaining limitations and manual configuration steps.
+
+Do not include `node_modules`, real credentials, production database dumps, or secret files in the ZIP.
+
+## 20. Rules You Must Never Violate
+
+- Never claim a fix is complete without changing the code.
+- Never claim a test passed unless you actually ran it and observed the result.
+- Never fabricate database findings, health scores, test results, or connection statuses.
+- Never hide skipped checks.
+- Never execute AI-generated SQL without validation and user approval.
+- Never expose credentials, OTPs, or sensitive database values.
+- Never introduce TypeScript.
+- Never introduce Gemini or another cloud AI API.
+- Never remove working features simply to make the project easier to build.
+- Never silently replace real backend functionality with mock data.
+- Never stop after providing a plan or sample snippets when repository editing is available.
+
+If a feature depends on unavailable credentials, a database server, or an unavailable Ollama model, implement the necessary error handling and tests, document the missing external requirement, and do not pretend that the integration was verified.
+
+## Final Acceptance Criteria
+
+The project is acceptable only when:
+
+1. The existing application has been repaired rather than replaced with an unrelated template.
+2. All application source code uses JavaScript and JSX only.
+3. The active AI integration uses Ollama, with no Gemini dependency or API-key requirement.
+4. Database findings are evidence-based and distinguish confirmed issues from heuristics.
+5. Health scores are reproducible and explainable.
+6. Database metadata extraction is correct for each supported engine.
+7. Workspace and Connect Database have distinct, consistent responsibilities.
+8. ER diagrams, SQL optimization, profiling, authentication, and reports have been verified to the extent possible in the available environment.
+9. Database changes require explicit authorization and safe validation.
+10. Secrets and database credentials are handled securely.
+11. The project builds, tests run, and startup instructions are accurate.
+12. The corrected project and a transparent verification report are delivered.
+
+**Begin by inspecting the attached existing project files. Then make the changes directly, verify each major feature, and deliver the completed project. Do not stop at an audit or recommendations.**
